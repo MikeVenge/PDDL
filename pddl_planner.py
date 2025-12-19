@@ -7,11 +7,32 @@ A simple command-line tool to interact with the PDDL model via Fireworks AI API.
 import argparse
 import json
 import sys
+import os
 import requests
+from pathlib import Path
 
+# Load environment variables from .env file if present
+try:
+    from dotenv import load_dotenv
+    env_path = Path(__file__).parent / '.env'
+    if env_path.exists():
+        load_dotenv(dotenv_path=env_path)
+except ImportError:
+    # python-dotenv not installed, skip (env vars can still be set manually)
+    pass
 
 API_URL = "https://api.fireworks.ai/inference/v1/chat/completions"
-API_KEY = "fw_3ZNkrZnbfKVHhU65bFirkpJr"
+
+# Load API key from environment variable (REQUIRED)
+API_KEY = os.getenv("FIREWORKS_API_KEY")
+if not API_KEY:
+    print("ERROR: FIREWORKS_API_KEY environment variable is not set.", file=sys.stderr)
+    print("\nTo fix this:", file=sys.stderr)
+    print("  1. For local use: Add FIREWORKS_API_KEY=your_key to .env file", file=sys.stderr)
+    print("  2. Or set it directly: export FIREWORKS_API_KEY=your_key", file=sys.stderr)
+    print("  3. Get your key from: https://fireworks.ai\n", file=sys.stderr)
+    sys.exit(1)
+
 MODEL = "accounts/colin-fbf68a/deployedModels/pddlplanner-turbo-10141406-w5lghxbj"
 SYSTEM_PROMPT = "You are an expert planning assistant. When given a problem, output a structured plan in PDDL format with actions and explanations."
 
