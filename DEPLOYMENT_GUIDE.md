@@ -33,7 +33,7 @@ Complete guide for deploying the PDDL RLHF system to Vercel (frontend) and Railw
    - Click "Variables" tab
    - Add variable:
      - Name: `FIREWORKS_API_KEY`
-     - Value: `fw_3ZHFp8ZR5WeoadXcFcjEKY4z` (or your API key)
+     - Value: Your Fireworks AI API key (get from https://fireworks.ai/)
 
 3. **Deployment Settings:**
    - Railway will auto-detect Python

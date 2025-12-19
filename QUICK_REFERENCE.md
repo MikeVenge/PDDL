@@ -64,7 +64,7 @@ npm install
 
 ### Backend
 ```bash
-FIREWORKS_API_KEY=fw_3ZHFp8ZR5WeoadXcFcjEKY4z
+FIREWORKS_API_KEY=your_fireworks_api_key_here
 PORT=8000
 ```
 

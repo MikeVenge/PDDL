@@ -214,8 +214,8 @@ npm install
 ### API Key Invalid
 
 1. Check `FIREWORKS_API_KEY` is set correctly
-2. Try the original key: `fw_3ZHFp8ZR5WeoadXcFcjEKY4z`
-3. Or get a new key from Fireworks AI
+2. Ensure you have a valid API key from Fireworks AI
+3. Get a new key from [Fireworks AI Dashboard](https://fireworks.ai/)
 
 ---
 
