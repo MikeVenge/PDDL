@@ -22,10 +22,25 @@ yarn-error.log*
 frontend/dist/
 frontend/.vite/
 
-# Environment variables
+# Environment variables and secrets
 .env
 .env.local
 .env.*.local
+.env.production
+.env.development
+.env.test
+*.env
+*_secrets.json
+*_credentials.json
+secrets/
+credentials/
+*.key
+*.pem
+*.p12
+*.crt
+*.cer
+config/secrets.yml
+config/credentials.yml
 
 # IDE
 .vscode/

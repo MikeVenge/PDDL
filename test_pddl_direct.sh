@@ -1,12 +1,21 @@
 #!/bin/bash
 # Test PDDL API directly with Fireworks AI
 # Usage: ./test_pddl_direct.sh "Your planning problem here"
+#
+# IMPORTANT: Set your FIREWORKS_API_KEY environment variable before running:
+# export FIREWORKS_API_KEY=your_api_key_here
+
+if [ -z "$FIREWORKS_API_KEY" ]; then
+    echo "Error: FIREWORKS_API_KEY environment variable is not set."
+    echo "Please set it using: export FIREWORKS_API_KEY=your_api_key_here"
+    exit 1
+fi
 
 PROMPT="${1:-I need to move two packages from location A to location B using a truck. The truck starts at location A. Package 1 and Package 2 are both at location A.}"
 
 curl -X POST https://api.fireworks.ai/inference/v1/chat/completions \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer fw_3ZHFp8ZR5WeoadXcFcjEKY4z" \
+  -H "Authorization: Bearer $FIREWORKS_API_KEY" \
   -d @- <<EOF | python -m json.tool
 {
   "model": "accounts/colin-fbf68a/models/pddl-gpt-oss-model",
