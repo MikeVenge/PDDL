@@ -30,13 +30,18 @@ logger = logging.getLogger(__name__)
 
 app = FastAPI(title="PDDL RLHF API", version="1.0.0")
 
-# CORS configuration for Vercel frontend
+# CORS configuration - Load allowed origins from environment variable
+# For production: Set ALLOWED_ORIGINS to your Vercel domain
+# For local development: defaults to http://localhost:5173 (Vite default)
+allowed_origins_env = os.getenv("ALLOWED_ORIGINS", "http://localhost:5173")
+allowed_origins = [origin.strip() for origin in allowed_origins_env.split(",") if origin.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # In production, replace with your Vercel domain
+    allow_origins=allowed_origins,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST"],  # Restrict to required methods only
+    allow_headers=["Content-Type", "Authorization"],  # Restrict to required headers only
 )
 
 @app.on_event("startup")
@@ -50,6 +55,7 @@ async def startup_event():
     logger.info(f"🤖 Model: {MODEL}")
     logger.info(f"🌐 Location: {LOCATION}")
     logger.info(f"🌐 PORT: {os.getenv('PORT', 'not set')}")
+    logger.info(f"🔒 CORS allowed origins: {allowed_origins}")
     logger.info("✅ Startup complete!")
     logger.info("=" * 60)
 

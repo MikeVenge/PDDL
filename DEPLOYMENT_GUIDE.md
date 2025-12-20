@@ -31,9 +31,11 @@ Complete guide for deploying the PDDL RLHF system to Vercel (frontend) and Railw
 
 2. **Add Environment Variables:**
    - Click "Variables" tab
-   - Add variable:
-     - Name: `FIREWORKS_API_KEY`
-     - Value: `fw_3ZHFp8ZR5WeoadXcFcjEKY4z` (or your API key)
+   - Add required variables:
+     - **GOOGLE_CLOUD_PROJECT**: Your Google Cloud project ID
+     - **GOOGLE_CLOUD_LOCATION**: `us-central1` (or your preferred region)
+     - **PDDL_MODEL**: Your Vertex AI model ID
+     - **GOOGLE_APPLICATION_CREDENTIALS_JSON**: Your Google Cloud service account JSON (as string)
 
 3. **Deployment Settings:**
    - Railway will auto-detect Python
@@ -102,11 +104,26 @@ Example: `https://pddl-rlhf-production.up.railway.app`
 2. Wait for build to complete (1-2 minutes)
 3. Once deployed, you'll see a URL like: `https://your-app.vercel.app`
 
-### Step 4: Test Frontend
+### Step 4: Configure Backend CORS
+
+**Important:** After deploying the frontend, you need to update the backend's CORS configuration.
+
+1. Copy your Vercel frontend URL (e.g., `https://your-app.vercel.app`)
+2. Go back to Railway project → Variables
+3. Add a new environment variable:
+   - Name: `ALLOWED_ORIGINS`
+   - Value: `http://localhost:5173,https://your-app.vercel.app`
+   - (Replace `https://your-app.vercel.app` with your actual Vercel URL)
+4. Save (Railway will automatically redeploy)
+
+**Note:** The `ALLOWED_ORIGINS` variable accepts a comma-separated list of allowed origins. Include both your local development URL and production Vercel URL.
+
+### Step 5: Test Frontend
 
 1. Open your Vercel URL in a browser
 2. You should see the PDDL RLHF interface
 3. Try generating a plan to test the full flow
+4. Check browser console for any CORS errors
 
 ---
 
@@ -115,8 +132,14 @@ Example: `https://pddl-rlhf-production.up.railway.app`
 ### Backend (Railway)
 - [ ] Backend URL is accessible
 - [ ] Health check endpoint (`/`) returns JSON
-- [ ] Environment variable `FIREWORKS_API_KEY` is set
+- [ ] Environment variables are set:
+  - [ ] `GOOGLE_CLOUD_PROJECT`
+  - [ ] `GOOGLE_CLOUD_LOCATION`
+  - [ ] `PDDL_MODEL`
+  - [ ] `GOOGLE_APPLICATION_CREDENTIALS_JSON`
+  - [ ] `ALLOWED_ORIGINS` (with Vercel frontend URL)
 - [ ] Logs show "Application startup complete"
+- [ ] Logs show correct CORS allowed origins
 
 ### Frontend (Vercel)
 - [ ] Frontend URL loads the interface
@@ -149,7 +172,15 @@ Example: `https://pddl-rlhf-production.up.railway.app`
 **Problem:** Cannot connect to backend
 - **Solution:** Check `VITE_API_URL` in Vercel environment variables
 - **Solution:** Ensure Railway backend is running
-- **Solution:** Check CORS settings in backend `main.py`
+- **Solution:** Verify `ALLOWED_ORIGINS` includes your Vercel domain
+- **Solution:** Check browser console for CORS errors
+- **Solution:** Check Railway logs for CORS configuration on startup
+
+**Problem:** CORS errors in browser console
+- **Solution:** Verify `ALLOWED_ORIGINS` environment variable in Railway
+- **Solution:** Ensure your Vercel URL is included in `ALLOWED_ORIGINS`
+- **Solution:** Check that the URL format matches exactly (https vs http, trailing slash)
+- **Solution:** Redeploy Railway after updating `ALLOWED_ORIGINS`
 
 **Problem:** Build fails on Vercel
 - **Solution:** Ensure root directory is set to `frontend`
@@ -252,8 +283,11 @@ Example: `https://pddl-rlhf-production.up.railway.app`
    - Rotate keys periodically
 
 2. **CORS:**
-   - Update `allow_origins` in `backend/main.py` to only allow your Vercel domain
-   - Remove wildcard `*` in production
+   - Set `ALLOWED_ORIGINS` environment variable with your Vercel domain
+   - Never use wildcard `*` in production
+   - Restrict to specific trusted domains only
+   - For local development, include `http://localhost:5173`
+   - Example: `ALLOWED_ORIGINS=http://localhost:5173,https://your-app.vercel.app`
 
 3. **Rate Limiting:**
    - Consider adding rate limiting to API endpoints

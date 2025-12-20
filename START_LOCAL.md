@@ -21,6 +21,12 @@ cd backend
 # Install dependencies
 pip install -r requirements.txt
 
+# (Optional) Set up environment variables
+# The backend uses sensible defaults for local development
+# CORS is pre-configured to allow http://localhost:5173
+# If you need custom configuration, create a .env file:
+cp ../.env.example .env
+
 # Start the server
 python main.py
 ```
@@ -152,10 +158,25 @@ rlhf_session_20241005_123456_abcd1234.json
 
 ### Backend Configuration
 
-Edit `backend/main.py` to change:
-- API_KEY: Your Fireworks AI API key
-- MODEL: The PDDL model to use
-- SYSTEM_PROMPT: The system prompt for the model
+The backend uses environment variables for configuration. For local development, defaults are pre-configured:
+
+**Default Settings (no .env needed):**
+- CORS: Allows `http://localhost:5173` (Vite default port)
+- Port: 8000
+- Google Cloud settings loaded from environment
+
+**Custom Configuration:**
+Create a `.env` file from the example:
+```bash
+cp .env.example .env
+```
+
+Edit `.env` to customize:
+- `ALLOWED_ORIGINS`: Comma-separated list of allowed CORS origins
+- `GOOGLE_CLOUD_PROJECT`: Your Google Cloud project ID
+- `GOOGLE_CLOUD_LOCATION`: Your Google Cloud region
+- `PDDL_MODEL`: Your Vertex AI model ID
+- `PORT`: Server port (default: 8000)
 
 ### Frontend Configuration
 
@@ -209,7 +230,18 @@ npm install
 
 1. Make sure backend is running on port 8000
 2. Check `VITE_API_URL` in frontend `.env`
-3. Check CORS settings in backend `main.py`
+3. Check browser console for CORS errors
+
+### CORS Errors in Browser
+
+If you see CORS errors in the browser console:
+1. Verify backend is running on `http://localhost:8000`
+2. Verify frontend is running on `http://localhost:5173`
+3. Check backend startup logs - should show `CORS allowed origins: ['http://localhost:5173']`
+4. If using a different port, set `ALLOWED_ORIGINS` environment variable:
+   ```bash
+   export ALLOWED_ORIGINS=http://localhost:YOUR_PORT
+   ```
 
 ### API Key Invalid
 
