@@ -44,3 +44,7 @@ Thumbs.db
 # Training data (optional - uncomment if you don't want to commit datasets)
 # backend/training_data/*.json
 
+# Deprecated Fireworks AI files (removed in favor of Google Vertex AI)
+pddl_planner.py
+test_pddl_direct.sh
+
